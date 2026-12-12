@@ -156,17 +156,65 @@ const NavButton = styled.button`
 `;
 const MobileNav = styled.nav`
   display: ${props => props.open ? "flex" : "none"};
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #fff;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px 0 16px;
+  overflow-y: auto;
   @media screen and (min-width: 901px) { display: none; }
-  a { color: #1a5f86; text-decoration: none; font-weight: 600; }
+`;
+const MobileBar = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #e7f4fb;
+  position: sticky;
+  top: 0;
+`;
+const IconButton = styled.button`
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: #1a5f86;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+`;
+const PhoneIconLink = styled.a`
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1a5f86;
 `;
 const MobileGroup = styled.div`
-  border-top: 1px solid #e7f4fb;
-  padding-top: 8px;
-  details summary { cursor: pointer; font-weight: 700; color: #1a5f86; }
-  a { display: block; padding: 6px 0 6px 8px; font-weight: 500; }
+  border-bottom: 1px solid #e6eef3;
+  details summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #1a3a4d;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary .plus { font-size: 22px; font-weight: 400; line-height: 1; }
+  details[open] summary .plus { transform: rotate(45deg); }
+  a {
+    display: block;
+    padding: 12px 20px 12px 28px;
+    color: #1a5f86;
+    text-decoration: none;
+    border-top: 1px solid #f2f6f8;
+  }
 `;
 
 export default function Header() {
@@ -229,23 +277,33 @@ export default function Header() {
               <BarsIcon />
             </NavButton>
           </Wrapper>
-          <MobileNav open={mobileNavActive}>
-            {nav.map((group) => (
-              <MobileGroup key={group.name}>
-                <details>
-                  <summary>{group.name}</summary>
-                  <Link href={group.href} onClick={() => setMobileNavActive(false)}>Всички</Link>
-                  {group.items?.map((item) => (
-                    <Link key={item.href} href={item.href} onClick={() => setMobileNavActive(false)}>
-                      {item.name}
-                    </Link>
-                  ))}
-                </details>
-              </MobileGroup>
-            ))}
-          </MobileNav>
         </HeaderInner>
       </StyledHeader>
+      <MobileNav open={mobileNavActive}>
+        <MobileBar>
+          <IconButton type="button" aria-label="Затвори" onClick={() => setMobileNavActive(false)}>×</IconButton>
+          <PhoneIconLink href={siteInfo.phones[0].href} aria-label={siteInfo.phones[0].label}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102c-.125-.501-.575-.852-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+            </svg>
+          </PhoneIconLink>
+        </MobileBar>
+        {nav.map((group) => (
+          <MobileGroup key={group.name}>
+            <details>
+              <summary>
+                {group.name}
+                <span className="plus">+</span>
+              </summary>
+              {group.items?.map((item) => (
+                <Link key={item.href} href={item.href} onClick={() => setMobileNavActive(false)}>
+                  {item.name}
+                </Link>
+              ))}
+            </details>
+          </MobileGroup>
+        ))}
+      </MobileNav>
     </>
   );
 }
