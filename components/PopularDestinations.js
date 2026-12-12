@@ -1,133 +1,104 @@
 import styled from "styled-components";
-import Center from "@/components/Center";
 import Link from "next/link";
 import Image from "next/image";
-import ButtonLink from "@/components/ButtonLink";
-import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 
 const Section = styled.section`
-  padding: 60px 0;
-  background-color: #f8f9fa;
+  background: #e7f6f4;
+  padding: 18px 10px 28px;
+
+  @media screen and (min-width: 900px) {
+    padding: 28px 16px 40px;
+  }
 `;
 
-const Title = styled.h2`
-  font-size: 2rem;
-  margin: 0 0 40px;
-  font-weight: normal;
-  text-align: center;
-  ${props => props.style}
-`;
-
-const DestinationsGrid = styled.div`
+const Mosaic = styled.div`
+  max-width: 1200px;
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 20px;
-  margin-bottom: 40px;
-  
-  @media screen and (min-width: 768px) {
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  }
-  ${props => props.style}
-`;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 
-const DestinationCard = styled(Link)`
-  background-color: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 20px;
-  text-decoration: none;
-  color: inherit;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  
-  &:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  @media screen and (min-width: 900px) {
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 240px 240px;
+    gap: 10px;
   }
 `;
 
-const DestinationName = styled.h3`
-  margin: 0;
-  font-size: 1.2rem;
-  color: #111;
-  font-weight: 600;
-`;
-
-const TripCount = styled.span`
-  display: inline-block;
-  background-color: #f1f5f9;
-  color: #475569;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  align-self: flex-start;
-`;
-
-const ImageWrapper = styled.div`
-  width: 100%;
-  height: 150px;
-  border-radius: 8px;
+const Tile = styled(Link)`
+  position: relative;
+  display: block;
   overflow: hidden;
-  background-color: #f3f3f3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-`;
+  min-height: 168px;
+  text-decoration: none;
+  color: #fff;
+  background: #9fd4ee;
 
-const ButtonWrapper = styled.div`
-  display: flex;
-  justify-content: center;
-  margin-top: 20px;
-  ${props => props.style}
-`;
-
-export default function PopularDestinations({destinations}) {
-  const titleAnimation = useScrollAnimation({ animation: 'fadeIn', delay: 0 });
-  const gridAnimation = useScrollAnimation({ animation: 'scale', delay: 200 });
-  const buttonAnimation = useScrollAnimation({ animation: 'fadeIn', delay: 400 });
-
-  if (!destinations || destinations.length === 0) {
-    return null;
+  &:nth-child(1),
+  &:nth-child(4) {
+    grid-column: 1 / -1;
+    min-height: 188px;
   }
+
+  @media screen and (min-width: 900px) {
+    min-height: 0;
+
+    &:nth-child(1) { grid-column: 1 / 3; grid-row: 1; }
+    &:nth-child(2) { grid-column: 3 / 4; grid-row: 1; }
+    &:nth-child(3) { grid-column: 1 / 2; grid-row: 2; }
+    &:nth-child(4) { grid-column: 2 / 4; grid-row: 2; min-height: 0; }
+  }
+
+  img {
+    transition: transform 0.4s ease;
+  }
+  &:hover img {
+    transform: scale(1.04);
+  }
+`;
+
+const Label = styled.span`
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: 28px 12px 10px;
+  background: linear-gradient(180deg, rgba(6, 24, 48, 0), rgba(6, 24, 48, 0.72) 55%);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.25;
+
+  @media screen and (min-width: 900px) {
+    font-size: 18px;
+    padding: 36px 16px 14px;
+  }
+`;
+
+export default function PopularDestinations({ destinations }) {
+  const tiles = (destinations || []).filter((item) => item?.sample?.image).slice(0, 4);
+  if (!tiles.length) return null;
 
   return (
     <Section>
-      <Center>
-        <Title ref={titleAnimation.ref} style={titleAnimation.style}>Популярни дестинации</Title>
-        <DestinationsGrid ref={gridAnimation.ref} style={gridAnimation.style}>
-          {destinations.slice(0, 6).map((dest, index) => (
-            <DestinationCard key={index} href={`/destination/${encodeURIComponent(dest.name)}`}>
-              {dest.sample?.image && (
-                <ImageWrapper>
-                  <Image 
-                    src={dest.sample.image} 
-                    alt={dest.name}
-                    width={250}
-                    height={150}
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                    }}
-                    loading="lazy"
-                    unoptimized={dest.sample.image?.includes('s3.amazonaws.com')}
-                  />
-                </ImageWrapper>
-              )}
-              <DestinationName>{dest.name}</DestinationName>
-              <TripCount>{dest.count} {dest.count === 1 ? 'екскурзия' : 'екскурзии'}</TripCount>
-            </DestinationCard>
-          ))}
-        </DestinationsGrid>
-        <ButtonWrapper ref={buttonAnimation.ref} style={buttonAnimation.style}>
-          <ButtonLink href="/destinations" primary size="l">
-            Виж всички дестинации
-          </ButtonLink>
-        </ButtonWrapper>
-      </Center>
+      <Mosaic>
+        {tiles.map((dest) => (
+          <Tile key={dest.name} href={`/destination/${encodeURIComponent(dest.name)}`}>
+            <Image
+              src={dest.sample.image}
+              alt={dest.name}
+              fill
+              sizes="(max-width: 900px) 100vw, 70vw"
+              style={{ objectFit: "cover" }}
+              unoptimized={dest.sample.image?.includes("s3.amazonaws.com")}
+            />
+            <Label>{dest.name}</Label>
+          </Tile>
+        ))}
+      </Mosaic>
     </Section>
   );
 }
-

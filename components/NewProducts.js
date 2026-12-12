@@ -8,6 +8,10 @@ const Title = styled.h2`
   font-size: 2rem;
   margin:30px 0 20px;
   font-weight: normal;
+  text-align: center;
+  color: #1a5f86;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
   ${props => props.style}
 `;
 

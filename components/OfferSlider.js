@@ -11,9 +11,12 @@ const Frame = styled.section`
   overflow: hidden;
   color: #fff;
 
-  @media screen and (max-width: 768px) {
-    height: 52vh;
-    min-height: 320px;
+  @media screen and (max-width: 900px) {
+    ${props => props.$underHeader && `
+      margin-top: -124px;
+      height: calc(70vh + 124px);
+      min-height: 560px;
+    `}
   }
 `;
 
@@ -29,6 +32,10 @@ const Shade = styled.div`
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg, rgba(15, 60, 90, 0.55), rgba(15, 60, 90, 0.12));
+
+  @media screen and (max-width: 900px) {
+    background: linear-gradient(180deg, rgba(6, 32, 58, 0.45) 0%, rgba(10, 70, 110, 0.22) 46%, rgba(6, 28, 52, 0.55) 100%);
+  }
 `;
 
 const Copy = styled.div`
@@ -50,8 +57,30 @@ const Copy = styled.div`
     line-height: 1.5;
   }
 
-  @media screen and (max-width: 768px) {
-    padding: 56px 64px 0;
+  @media screen and (max-width: 900px) {
+    position: absolute;
+    inset: 0;
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    padding: 132px 48px 120px;
+    h2, p {
+      max-width: 100%;
+    }
+    h2 {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(1.35rem, 6.2vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+    p {
+      font-size: 0.95rem;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+    }
   }
 `;
 
@@ -59,6 +88,10 @@ const Price = styled.div`
   font-size: 1.2rem;
   font-weight: 600;
   margin-bottom: 18px;
+
+  @media screen and (max-width: 900px) {
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+  }
 `;
 
 const Cta = styled(Link)`
@@ -69,6 +102,17 @@ const Cta = styled(Link)`
   border-radius: 999px;
   padding: 10px 18px;
   font-weight: 600;
+
+  @media screen and (max-width: 900px) {
+    align-self: center;
+    background: transparent;
+    color: #b8f3df;
+    border-radius: 0;
+    padding: 2px 0 4px;
+    border-bottom: 2px solid #b8f3df;
+    font-weight: 500;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  }
 `;
 
 const Arrow = styled.button`
@@ -87,15 +131,23 @@ const Arrow = styled.button`
   left: ${props => props.direction === "prev" ? "16px" : "auto"};
   right: ${props => props.direction === "next" ? "16px" : "auto"};
 
-  @media screen and (max-width: 768px) {
-    width: 40px;
-    height: 40px;
-    left: ${props => props.direction === "prev" ? "10px" : "auto"};
-    right: ${props => props.direction === "next" ? "10px" : "auto"};
+  @media screen and (max-width: 900px) {
+    top: 42%;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(8, 24, 40, 0.35);
+    color: #fff;
+    font-size: 26px;
+    font-weight: 300;
+    line-height: 1;
+    text-shadow: none;
+    left: ${props => props.direction === "prev" ? "8px" : "auto"};
+    right: ${props => props.direction === "next" ? "8px" : "auto"};
   }
 `;
 
-export default function OfferSlider({ trips }) {
+export default function OfferSlider({ trips, underHeader = false }) {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -107,7 +159,7 @@ export default function OfferSlider({ trips }) {
   const step = (delta) => setIndex((current) => (current + delta + trips.length) % trips.length);
 
   return (
-    <Frame>
+    <Frame $underHeader={underHeader}>
       {trips.map((item, itemIndex) => (
         <Slide
           key={item.slug || item._id}
@@ -117,8 +169,8 @@ export default function OfferSlider({ trips }) {
       ))}
       <Shade />
       <Copy>
-        <h2>{trip.title}</h2>
-        <p>{trip.destinationCountry}{trip.destinationCity ? `, ${trip.destinationCity}` : ""}</p>
+        <h2>{trip.destinationCity || trip.destinationCountry}</h2>
+        <p>{trip.title}</p>
         {typeof trip.price === "number" && (
           <Price>от {trip.price.toFixed(0)} €</Price>
         )}

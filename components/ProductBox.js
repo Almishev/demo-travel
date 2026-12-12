@@ -91,6 +91,42 @@ const Price = styled.div`
   }
 `;
 
+const Meta = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: #1a5f86;
+  font-size: 0.82rem;
+  svg { flex-shrink: 0; }
+`;
+
+function tripLength(days) {
+  if (typeof days !== "number" || days < 1) return "";
+  if (days === 1) return "1 ден";
+  const nights = days - 1;
+  const nightWord = nights === 1 ? "нощувка" : "нощувки";
+  return `${days} дни / ${nights} ${nightWord}`;
+}
+
+function TransportIcon({ transport }) {
+  if (transport === "Автобус") {
+    return (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+        <rect x="4" y="4" width="16" height="13" rx="2" />
+        <path d="M4 10h16M8 20v-3M16 20v-3" />
+        <circle cx="8" cy="17" r="1.2" fill="currentColor" stroke="none" />
+        <circle cx="16" cy="17" r="1.2" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
+    </svg>
+  );
+}
+
 export default function ProductBox({
   _id,
   slug,
@@ -101,6 +137,8 @@ export default function ProductBox({
   availableSeats,
   maxSeats,
   images,
+  durationDays,
+  transport,
 }) {
   
   const {addToWishlist, removeFromWishlist, isInWishlist} = useWishlist();
@@ -156,6 +194,12 @@ export default function ProductBox({
         </div>
       </WhiteBox>
       <ProductInfoBox>
+        {(tripLength(durationDays) || transport) && (
+          <Meta>
+            {transport ? <TransportIcon transport={transport} /> : null}
+            {tripLength(durationDays) ? <span>{tripLength(durationDays)}</span> : null}
+          </Meta>
+        )}
         <Title href={url}>{title}</Title>
         <PriceRow>
           <Price>

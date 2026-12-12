@@ -7,10 +7,26 @@ import {buildDemoNav} from "@/data/demoCatalog";
 import {siteInfo} from "@/data/siteInfo";
 import SocialIcons from "@/components/SocialIcons";
 
+const HeaderRoot = styled.div`
+  @media screen and (max-width: 900px) {
+    ${props => props.$overlay && `
+      position: sticky;
+      top: 0;
+      z-index: 6;
+    `}
+  }
+`;
 const TopBar = styled.div`
   background: #e7f4fb;
   color: #1a5f86;
   font-size: 13px;
+
+  @media screen and (max-width: 900px) {
+    ${props => props.$clear && `
+      background: linear-gradient(180deg, rgba(8, 28, 48, 0.55), rgba(8, 28, 48, 0));
+      color: #fff;
+    `}
+  }
 `;
 const TopInner = styled.div`
   max-width: 1200px;
@@ -65,6 +81,16 @@ const StyledHeader = styled.header`
   position: sticky;
   top: 0;
   z-index: 20;
+
+  @media screen and (max-width: 900px) {
+    ${props => props.$overlay && `
+      position: static;
+    `}
+    ${props => props.$clear && `
+      background: transparent;
+      border-bottom: 0;
+    `}
+  }
 `;
 const HeaderInner = styled.div`
   max-width: 1200px;
@@ -89,6 +115,12 @@ const LogoText = styled.span`
   font-family: 'Cormorant Garamond', serif;
   font-weight: 600;
   font-size: 26px;
+  @media screen and (max-width: 900px) {
+    ${props => props.$clear && `
+      color: #fff;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+    `}
+  }
   @media screen and (max-width: 768px) { font-size: 18px; }
   @media screen and (max-width: 360px) { display: none; }
 `;
@@ -99,6 +131,9 @@ const LogoImage = styled(Image)`
   @media screen and (max-width: 768px) {
     width: 110px !important;
     height: 44px !important;
+  }
+  @media screen and (max-width: 900px) {
+    ${props => props.$clear && "filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35));"}
   }
 `;
 
@@ -152,7 +187,16 @@ const NavButton = styled.button`
   width: 44px;
   height: 44px;
   cursor: pointer;
-  @media screen and (max-width: 900px) { display: flex; align-items: center; justify-content: center; }
+  @media screen and (max-width: 900px) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    ${props => props.$clear && `
+      color: #fff;
+      background: rgba(8, 28, 48, 0.35);
+      border-radius: 50%;
+    `}
+  }
 `;
 const MobileNav = styled.nav`
   display: ${props => props.open ? "flex" : "none"};
@@ -217,13 +261,23 @@ const MobileGroup = styled.div`
   }
 `;
 
-export default function Header() {
+export default function Header({ overlay = false }) {
   const [mobileNavActive, setMobileNavActive] = useState(false);
   const [nav, setNav] = useState(buildDemoNav());
+  const [pinned, setPinned] = useState(false);
+  const clear = overlay && !pinned;
 
   useEffect(() => {
     document.body.classList.toggle("menu-open", mobileNavActive);
   }, [mobileNavActive]);
+
+  useEffect(() => {
+    if (!overlay) return undefined;
+    const onScroll = () => setPinned(window.scrollY > 180);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [overlay]);
 
   useEffect(() => {
     fetch("/api/nav")
@@ -235,8 +289,8 @@ export default function Header() {
   }, []);
 
   return (
-    <>
-      <TopBar>
+    <HeaderRoot $overlay={overlay}>
+      <TopBar $clear={clear}>
         <TopInner>
           <TopLinks $contacts>
             {siteInfo.phones.map((phone) => (
@@ -252,12 +306,12 @@ export default function Header() {
           </TopLinks>
         </TopInner>
       </TopBar>
-      <StyledHeader>
+      <StyledHeader $overlay={overlay} $clear={clear}>
         <HeaderInner>
           <Wrapper>
             <Logo href="/">
-              <LogoImage src="/logo.png" alt="Friendly Travel" width={150} height={60} />
-              <LogoText>Friendly Travel</LogoText>
+              <LogoImage $clear={clear} src="/logo.png" alt="Friendly Travel" width={150} height={60} />
+              <LogoText $clear={clear}>Friendly Travel</LogoText>
             </Logo>
             <StyledNav>
               {nav.map((group) => (
@@ -273,7 +327,7 @@ export default function Header() {
                 </Item>
               ))}
             </StyledNav>
-            <NavButton aria-label="Меню" onClick={() => setMobileNavActive((open) => !open)}>
+            <NavButton $clear={clear} aria-label="Меню" onClick={() => setMobileNavActive((open) => !open)}>
               <BarsIcon />
             </NavButton>
           </Wrapper>
@@ -304,6 +358,6 @@ export default function Header() {
           </MobileGroup>
         ))}
       </MobileNav>
-    </>
+    </HeaderRoot>
   );
 }

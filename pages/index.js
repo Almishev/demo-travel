@@ -16,7 +16,7 @@ import {dbHasOffers} from "@/lib/offers";
 
 // Lazy load компонентите, които не са видими веднага
 import NewProducts from "@/components/NewProducts";
-const PopularDestinations = lazy(() => import("@/components/PopularDestinations"));
+import PopularDestinations from "@/components/PopularDestinations";
 const MemoriesSection = lazy(() => import("@/components/MemoriesSection"));
 const AboutSection = lazy(() => import("@/components/AboutSection"));
 const FAQSection = lazy(() => import("@/components/FAQSection"));
@@ -94,9 +94,9 @@ export default function HomePage({featuredProduct,newProducts,popularDestination
         image="/logo.png"
       />
       <div>
-        <Header />
+        <Header overlay={showSlider} />
         {showSlider ? (
-          <OfferSlider trips={sliderTrips} />
+          <OfferSlider trips={sliderTrips} underHeader />
         ) : (
           <>
             <HeroVideo heroSettings={heroSettings} />
@@ -113,11 +113,7 @@ export default function HomePage({featuredProduct,newProducts,popularDestination
           <NewProducts products={newProducts} title="Топ оферти" />
         )}
 
-        <LazySection>
-          <Suspense fallback={null}>
-            <PopularDestinations destinations={popularDestinations} />
-          </Suspense>
-        </LazySection>
+        <PopularDestinations destinations={popularDestinations} />
 
         <LazySection>
           <Suspense fallback={null}>
