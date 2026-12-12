@@ -29,6 +29,12 @@ const TopLinks = styled.div`
   flex-wrap: wrap;
   a { color: inherit; text-decoration: none; }
   a:hover { color: #1487c8; }
+
+  @media screen and (max-width: 900px) {
+    display: ${props => props.$contacts ? "none" : "flex"};
+    width: 100%;
+    justify-content: space-between;
+  }
 `;
 const Inquiry = styled.a`
   background: #2b9cdb;
@@ -184,7 +190,7 @@ export default function Header() {
     <>
       <TopBar>
         <TopInner>
-          <TopLinks>
+          <TopLinks $contacts>
             {siteInfo.phones.map((phone) => (
               <a key={phone.href} href={phone.href}>{phone.label}</a>
             ))}
