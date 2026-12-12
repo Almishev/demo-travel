@@ -35,7 +35,9 @@ const Copy = styled.div`
   position: relative;
   z-index: 2;
   max-width: 720px;
-  padding: 72px 8vw 0;
+  margin: 0 auto;
+  padding: 72px 88px 0;
+  text-align: center;
   h2 {
     margin: 0 0 12px;
     font-size: clamp(1.8rem, 4vw, 3.2rem);
@@ -43,9 +45,13 @@ const Copy = styled.div`
     font-family: 'Cormorant Garamond', serif;
   }
   p {
-    margin: 0 0 18px;
+    margin: 0 auto 18px;
     max-width: 520px;
     line-height: 1.5;
+  }
+
+  @media screen and (max-width: 768px) {
+    padding: 56px 64px 0;
   }
 `;
 
@@ -80,6 +86,13 @@ const Arrow = styled.button`
   cursor: pointer;
   left: ${props => props.direction === "prev" ? "16px" : "auto"};
   right: ${props => props.direction === "next" ? "16px" : "auto"};
+
+  @media screen and (max-width: 768px) {
+    width: 40px;
+    height: 40px;
+    left: ${props => props.direction === "prev" ? "10px" : "auto"};
+    right: ${props => props.direction === "next" ? "10px" : "auto"};
+  }
 `;
 
 export default function OfferSlider({ trips }) {
