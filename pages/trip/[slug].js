@@ -242,7 +242,7 @@ export default function TripPage({product}) {
                 <div><strong>Продължителност:</strong> {product.durationDays} дни</div>
               )}
               {typeof product.price === 'number' && (
-                <div><strong>Цена:</strong> {product.price.toFixed(2)} {product.currency || 'BGN'}</div>
+                <div><strong>Цена:</strong> {product.price.toFixed(0)} €</div>
               )}
             </div>
             {product.description && (

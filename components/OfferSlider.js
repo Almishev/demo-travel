@@ -107,7 +107,7 @@ export default function OfferSlider({ trips }) {
         <h2>{trip.title}</h2>
         <p>{trip.destinationCountry}{trip.destinationCity ? `, ${trip.destinationCity}` : ""}</p>
         {typeof trip.price === "number" && (
-          <Price>от {trip.price.toFixed(0)} {trip.currency || "BGN"}</Price>
+          <Price>от {trip.price.toFixed(0)} €</Price>
         )}
         <Cta href={`/trip/${trip.slug || trip._id}`}>Виж офертата</Cta>
       </Copy>

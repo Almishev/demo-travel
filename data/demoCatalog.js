@@ -26,7 +26,6 @@ export const demoCategories = [
 
 function trip(data) {
   return {
-    currency: "BGN",
     maxSeats: 40,
     availableSeats: 18,
     departureCity: "София",
@@ -34,6 +33,8 @@ function trip(data) {
     isFeatured: false,
     transport: data.destinationCountry === "България" ? "Автобус" : "Самолет",
     ...data,
+    currency: "EUR",
+    price: typeof data.price === "number" ? Math.round(data.price / 1.95583) : data.price,
     _id: data.slug,
   };
 }

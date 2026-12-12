@@ -98,7 +98,6 @@ export default function ProductBox({
   destinationCountry,
   destinationCity,
   price,
-  currency,
   availableSeats,
   maxSeats,
   images,
@@ -171,7 +170,7 @@ export default function ProductBox({
             <div style={{fontSize: '0.85rem', marginTop: 4}}>
               {typeof price === 'number' && (
                 <span style={{fontWeight: 600}}>
-                  {price.toFixed(2)} {currency || 'BGN'}
+                  {price.toFixed(0)} €
                 </span>
               )}
             </div>
