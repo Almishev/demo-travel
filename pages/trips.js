@@ -7,8 +7,6 @@ import Title from "@/components/Title";
 import Footer from "@/components/Footer";
 import Pagination from "@/components/Pagination";
 import SEO from "@/components/SEO";
-import {dbHasOffers} from "@/lib/offers";
-import {demoTrips, filterDemoTrips} from "@/data/demoCatalog";
 
 const PAGE_SIZE = 20;
 
@@ -335,41 +333,19 @@ export default function TripsPage({
   );
 }
 
-function demoTripsProps(query) {
-  const pageParam = parseInt(query.page, 10);
-  const page = Math.max(1, isNaN(pageParam) ? 1 : pageParam);
-  const search = query.search?.trim() || '';
-  const destinationCountry = query.destinationCountry?.trim() || '';
-  const destinationCity = query.destinationCity?.trim() || '';
-  const travelType = query.travelType?.trim() || '';
-  const dateFrom = query.dateFrom?.trim() || '';
-  const dateTo = query.dateTo?.trim() || '';
-  const transport = query.transport?.trim() || '';
-  const month = query.month?.trim() || '';
-  const filtered = filterDemoTrips({ search, destinationCountry, destinationCity, travelType, dateFrom, dateTo, transport, month });
-  const totalCount = filtered.length;
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const trips = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-  return {
-    trips,
-    page: currentPage,
-    totalPages,
-    totalCount,
-    search,
-    filters: { destinationCountry, destinationCity, travelType, dateFrom, dateTo },
-    filterOptions: {
-      countries: [...new Set(demoTrips.map((item) => item.destinationCountry))].sort(),
-      destinationCities: [...new Set(demoTrips.map((item) => item.destinationCity).filter(Boolean))].sort(),
-    },
-  };
-}
-
 export async function getServerSideProps({query}) {
+  const empty = (search = "", filters = {}) => ({
+    props: {
+      trips: [],
+      page: 1,
+      totalPages: 1,
+      totalCount: 0,
+      search,
+      filters,
+      filterOptions: { countries: [], destinationCities: [] },
+    },
+  });
   try {
-    if (!(await dbHasOffers())) {
-      return { props: demoTripsProps(query) };
-    }
     await mongooseConnect();
     const pageParam = parseInt(query.page, 10);
     const page = Math.max(1, isNaN(pageParam) ? 1 : pageParam);
@@ -465,7 +441,7 @@ export async function getServerSideProps({query}) {
     const currentPage = Math.min(page, totalPages);
     const skip = (currentPage - 1) * PAGE_SIZE;
 
-    const trips = await Product.find(mongoQuery).select('slug title destinationCountry destinationCity price currency availableSeats maxSeats images category status startDate endDate durationDays travelType isFeatured description departureCity').sort({'_id': -1}).skip(skip).limit(PAGE_SIZE).lean();
+    const trips = await Product.find(mongoQuery).select('slug title destinationCountry destinationCity price currency availableSeats maxSeats images category status startDate endDate durationDays travelType isFeatured description departureCity transport').sort({'_id': -1}).skip(skip).limit(PAGE_SIZE).lean();
 
     return {
       props:{
@@ -489,6 +465,12 @@ export async function getServerSideProps({query}) {
     };
   } catch (error) {
     console.error('Error fetching trips:', error.message);
-    return { props: demoTripsProps(query) };
+    return empty(query.search?.trim() || '', {
+      destinationCountry: query.destinationCountry?.trim() || '',
+      destinationCity: query.destinationCity?.trim() || '',
+      travelType: query.travelType?.trim() || '',
+      dateFrom: query.dateFrom?.trim() || '',
+      dateTo: query.dateTo?.trim() || '',
+    });
   }
 }

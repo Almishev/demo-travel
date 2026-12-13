@@ -5,6 +5,7 @@ import Image from "next/image";
 import {useWishlist} from "@/components/WishlistContext";
 import toast from "react-hot-toast";
 import BookPlaceholderIcon from "@/components/BookPlaceholderIcon";
+import {hostedDirectly} from "@/lib/images";
 
 const ProductWrapper = styled.div`
   position: relative;
@@ -101,6 +102,15 @@ const Meta = styled.div`
   svg { flex-shrink: 0; }
 `;
 
+const Operator = styled.div`
+  margin-top: 8px;
+  color: #1a5f86;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+`;
+
 function tripLength(days) {
   if (typeof days !== "number" || days < 1) return "";
   if (days === 1) return "1 ден";
@@ -139,11 +149,12 @@ export default function ProductBox({
   images,
   durationDays,
   transport,
+  operator,
+  linkBase = "/trip",
 }) {
   
   const {addToWishlist, removeFromWishlist, isInWishlist} = useWishlist();
-  // Винаги използваме slug, ако съществува, иначе fallback към _id
-  const url = '/trip/'+(slug || _id);
+  const url = `${linkBase}/${slug || _id}`;
   const inWishlist = isInWishlist(_id);
 
   const handleWishlistClick = (e) => {
@@ -167,16 +178,24 @@ export default function ProductBox({
 
   return (
     <ProductWrapper>
-      <WishlistButton 
-        filled={inWishlist}
-        onClick={handleWishlistClick}
-        title={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
-      >
-        <HeartIcon filled={inWishlist} className="w-5 h-5" />
-      </WishlistButton>
+      {!operator && (
+        <WishlistButton 
+          filled={inWishlist}
+          onClick={handleWishlistClick}
+          title={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
+        >
+          <HeartIcon filled={inWishlist} className="w-5 h-5" />
+        </WishlistButton>
+      )}
       <WhiteBox href={url}>
         <div style={{position: 'absolute', inset: 0}}>
-          {images?.[0] ? (
+          {images?.[0] && operator ? (
+            <img
+              src={images[0]}
+              alt={title}
+              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            />
+          ) : images?.[0] ? (
               <Image 
               src={images[0]} 
               alt={title}
@@ -184,7 +203,7 @@ export default function ProductBox({
               sizes="(max-width: 768px) 50vw, 25vw"
               style={{ objectFit: 'cover' }}
               loading="lazy"
-              unoptimized={images[0]?.includes('s3.amazonaws.com')}
+              unoptimized={hostedDirectly(images[0])}
             />
           ) : (
             <PlaceholderThumb>
@@ -194,6 +213,7 @@ export default function ProductBox({
         </div>
       </WhiteBox>
       <ProductInfoBox>
+        {operator && <Operator>{operator}</Operator>}
         {(tripLength(durationDays) || transport) && (
           <Meta>
             {transport ? <TransportIcon transport={transport} /> : null}
@@ -204,12 +224,9 @@ export default function ProductBox({
         <PriceRow>
           <Price>
             <div style={{fontSize: '0.85rem', color: '#4b5563'}}>
-              {destinationCountry || destinationCity ? (
-                <>
-                  {destinationCountry || ''}
-                  {destinationCity ? `, ${destinationCity}` : ''}
-                </>
-              ) : null}
+              {destinationCountry || destinationCity
+                ? [destinationCountry, destinationCity].filter(Boolean).join(", ")
+                : null}
             </div>
             <div style={{fontSize: '0.85rem', marginTop: 4}}>
               {typeof price === 'number' && (

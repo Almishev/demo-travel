@@ -8,8 +8,6 @@ import Title from "@/components/Title";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
-import {dbHasOffers} from "@/lib/offers";
-import {tripsForDestinationName} from "@/data/demoCatalog";
 
 const Breadcrumb = styled.div`
   margin-bottom: 20px;
@@ -97,15 +95,6 @@ export async function getServerSideProps({params, query}) {
   try {
     let name = decodeURIComponent(params.name).trim().replace(/\s+/g, " ");
     const travelType = query.type?.trim() || "";
-    if (!(await dbHasOffers())) {
-      const trips = tripsForDestinationName(name, travelType);
-      return {
-        props: {
-          destination: trips.length > 0 ? name : null,
-          trips,
-        },
-      };
-    }
     await mongooseConnect();
 
     // Търсим по комбинирания низ (държава + град), както е генериран в destinations.js
@@ -176,12 +165,10 @@ export async function getServerSideProps({params, query}) {
     };
   } catch (error) {
     console.error('Error fetching destination:', error);
-    const fallbackName = decodeURIComponent(params.name || "").trim();
-    const trips = tripsForDestinationName(fallbackName, query.type?.trim() || "");
     return {
       props: {
-        destination: trips.length > 0 ? fallbackName : null,
-        trips,
+        destination: null,
+        trips: [],
       }
     };
   }

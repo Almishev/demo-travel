@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/router";
 import styled from "styled-components";
-import { monthLabel } from "@/data/demoCatalog";
+import { monthLabel } from "@/lib/dates";
 
 const Band = styled.div`
   position: relative;

@@ -2,6 +2,7 @@ import styled from "styled-components";
 import {useEffect, useState} from "react";
 import Image from "next/image";
 import BookPlaceholderIcon from "@/components/BookPlaceholderIcon";
+import {hostedDirectly} from "@/lib/images";
 
 // Image components са заменени с Next.js Image за lazy loading
 const ImageButtons = styled.div`
@@ -158,7 +159,7 @@ export default function ProductImages({images = []}) {
             objectFit: 'contain',
           }}
           loading="lazy"
-          unoptimized={activeImage?.includes('s3.amazonaws.com')}
+          unoptimized={hostedDirectly(activeImage)}
         />
       </BigImageWrapper>
       {fullscreen && (
@@ -214,7 +215,7 @@ export default function ProductImages({images = []}) {
                 objectFit: 'cover',
               }}
               loading="lazy"
-              unoptimized={image?.includes('s3.amazonaws.com')}
+              unoptimized={hostedDirectly(image)}
             />
           </ImageButton>
         ))}

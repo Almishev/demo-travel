@@ -10,8 +10,7 @@ import Link from "next/link";
 import Pagination from "@/components/Pagination";
 import BookPlaceholderIcon from "@/components/BookPlaceholderIcon";
 import SEO from "@/components/SEO";
-import {dbHasOffers} from "@/lib/offers";
-import {demoDestinations} from "@/data/demoCatalog";
+import {hostedDirectly} from "@/lib/images";
 
 const DestinationsGrid = styled.div`
   display: grid;
@@ -111,7 +110,7 @@ export default function DestinationsPage({destinations, page, totalPages, totalC
                             border: '1px solid #e5e7eb',
                           }}
                           loading="lazy"
-                          unoptimized={dest.sample.image?.includes('s3.amazonaws.com')}
+                          unoptimized={hostedDirectly(dest.sample.image)}
                         />
                       ) : (
                         <PreviewPlaceholder>
@@ -137,22 +136,6 @@ const PAGE_SIZE = 20;
 
 export async function getServerSideProps({query}) {
   try {
-    if (!(await dbHasOffers())) {
-      const all = demoDestinations();
-      const pageParam = parseInt(query.page, 10);
-      const page = Math.max(1, isNaN(pageParam) ? 1 : pageParam);
-      const totalCount = all.length;
-      const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
-      const currentPage = Math.min(page, totalPages);
-      return {
-        props: {
-          destinations: all.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
-          page: currentPage,
-          totalPages,
-          totalCount,
-        },
-      };
-    }
     await mongooseConnect();
     const pageParam = parseInt(query.page, 10);
     const page = Math.max(1, isNaN(pageParam) ? 1 : pageParam);

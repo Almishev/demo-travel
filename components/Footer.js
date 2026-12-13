@@ -4,7 +4,6 @@ import Link from "next/link";
 import {useState, useEffect} from "react";
 import axios from "axios";
 import {siteInfo} from "@/data/siteInfo";
-import {buildDemoNav} from "@/data/demoCatalog";
 import SocialIcons, {ArrowUpIcon} from "@/components/SocialIcons";
 
 const StyledFooter = styled.footer`
@@ -195,15 +194,11 @@ export default function Footer() {
             <li><Link href="/school-trips">Ученически екскурзии</Link></li>
               <li><Link href="/trips">Всички екскурзии</Link></li>
               
-              {(mainCategories.length ? mainCategories.map(category => (
+              {mainCategories.map(category => (
                 <li key={category._id}>
                   <Link href={`/category/${category.slug || category._id}`}>{category.name}</Link>
                 </li>
-              )) : buildDemoNav().map(group => (
-                <li key={group.name}>
-                  <Link href={group.href}>{group.name}</Link>
-                </li>
-              )))}
+              ))}
             </ul>
           </FooterSection>
 

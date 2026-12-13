@@ -9,8 +9,7 @@ import Link from "next/link";
 import Title from "@/components/Title";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
-import {dbHasOffers} from "@/lib/offers";
-import {demoCategoryCards} from "@/data/demoCatalog";
+import {hostedDirectly} from "@/lib/images";
 
 const CategoryGrid = styled.div`
   display: grid;
@@ -90,7 +89,7 @@ export default function CategoriesPage({categories}) {
                       background: '#f3f3f3',
                     }}
                     loading="lazy"
-                    unoptimized={category.image?.includes('s3.amazonaws.com')}
+                    unoptimized={hostedDirectly(category.image)}
                   />
                 )}
                 <CategoryTitle>{category.name}</CategoryTitle>
@@ -112,9 +111,6 @@ export default function CategoriesPage({categories}) {
 
 export async function getServerSideProps() {
   try {
-    if (!(await dbHasOffers())) {
-      return { props: { categories: demoCategoryCards() } };
-    }
     await mongooseConnect();
     
     // Взимаме всички категории с техните родители
@@ -123,7 +119,19 @@ export async function getServerSideProps() {
     // Добавяме брой продукти за всяка категория
     const categoriesWithCounts = await Promise.all(
       categories.map(async (category) => {
-        const productCount = await Product.countDocuments({category: category._id});
+        let productCount = 0;
+        if (category.kind === "country") {
+          productCount = await Product.countDocuments({
+            travelType: category.travelType,
+            status: { $ne: "archived" },
+            $or: [{ category: null }, { category: { $exists: false } }],
+          });
+        } else if (!category.parent) {
+          const childIds = await Category.find({ parent: category._id }).distinct("_id");
+          productCount = await Product.countDocuments({ category: { $in: childIds }, status: { $ne: "archived" } });
+        } else {
+          productCount = await Product.countDocuments({ category: category._id, status: { $ne: "archived" } });
+        }
         return {
           ...category.toObject(),
           productCount

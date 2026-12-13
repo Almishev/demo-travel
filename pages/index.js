@@ -11,8 +11,9 @@ import LazySection from "@/components/LazySection";
 import {Settings} from "@/models/Settings";
 import OfferSlider from "@/components/OfferSlider";
 import OfferSearch from "@/components/OfferSearch";
-import {demoHome, demoTrips, searchOptionsFromTrips} from "@/data/demoCatalog";
-import {dbHasOffers} from "@/lib/offers";
+import {searchOptionsFromTrips} from "@/lib/dates";
+import {partnerTrips} from "@/lib/partnerFeed";
+import PartnerOffers from "@/components/PartnerOffers";
 
 // Lazy load компонентите, които не са видими веднага
 import NewProducts from "@/components/NewProducts";
@@ -81,7 +82,7 @@ function HeroPreload({ heroSettings }) {
   );
 }
 
-export default function HomePage({featuredProduct,newProducts,popularDestinations, heroSettings, sliderTrips, searchOptions}) {
+export default function HomePage({featuredProduct,newProducts,popularDestinations, heroSettings, sliderTrips, searchOptions, partnerOffers}) {
   const showSlider = sliderTrips?.length > 0;
   return (
     <>
@@ -113,6 +114,8 @@ export default function HomePage({featuredProduct,newProducts,popularDestination
           <NewProducts products={newProducts} title="Топ оферти" />
         )}
 
+        <PartnerOffers products={partnerOffers} />
+
         <PopularDestinations destinations={popularDestinations} />
 
         <LazySection>
@@ -140,6 +143,7 @@ export default function HomePage({featuredProduct,newProducts,popularDestination
 }
 
 export async function getServerSideProps() {
+  const partnerOffers = await partnerTrips();
   try {
     await mongooseConnect();
     // Взимаме всички настройки
@@ -153,11 +157,11 @@ export async function getServerSideProps() {
     
     let featuredProduct = null;
     if (featuredProductId) {
-      featuredProduct = await Product.findById(featuredProductId).select('slug title description images destinationCountry destinationCity price currency availableSeats maxSeats category status startDate endDate durationDays travelType isFeatured departureCity');
+      featuredProduct = await Product.findById(featuredProductId).select('slug title description images destinationCountry destinationCity price currency transport availableSeats maxSeats category status startDate endDate durationDays travelType isFeatured departureCity');
     }
     
     // Първо опитваме да взимаме акцентираните екскурзии (isFeatured: true)
-    let newProducts = await Product.find({isFeatured: true}).select('slug title description images destinationCountry destinationCity price currency availableSeats maxSeats category status startDate endDate durationDays travelType isFeatured departureCity').sort({'_id':-1}).limit(12);
+    let newProducts = await Product.find({isFeatured: true}).select('slug title description images destinationCountry destinationCity price currency transport availableSeats maxSeats category status startDate endDate durationDays travelType isFeatured departureCity').sort({'_id':-1}).limit(12);
     
     // Ако няма акцентирани екскурзии, показваме 12-те с най-скорошна дата на заминаване
     if (!newProducts || newProducts.length === 0) {
@@ -166,11 +170,11 @@ export async function getServerSideProps() {
       
       newProducts = await Product.find({
         startDate: { $gte: today } // Само екскурзии с дата >= днес
-      }).select('slug title description images destinationCountry destinationCity price currency availableSeats maxSeats category status startDate endDate durationDays travelType isFeatured departureCity').sort({ startDate: 1 }).limit(12);
+      }).select('slug title description images destinationCountry destinationCity price currency transport availableSeats maxSeats category status startDate endDate durationDays travelType isFeatured departureCity').sort({ startDate: 1 }).limit(12);
       
       // Ако все още няма с бъдещи дати, взимаме последните 12 добавени
       if (!newProducts || newProducts.length === 0) {
-        newProducts = await Product.find({}).select('slug title description images destinationCountry destinationCity price currency availableSeats maxSeats category status startDate endDate durationDays travelType isFeatured departureCity').sort({ '_id': -1 }).limit(12);
+        newProducts = await Product.find({}).select('slug title description images destinationCountry destinationCity price currency transport availableSeats maxSeats category status startDate endDate durationDays travelType isFeatured departureCity').sort({ '_id': -1 }).limit(12);
       }
     }
     
@@ -220,19 +224,6 @@ export async function getServerSideProps() {
 
     const serializedNew = JSON.parse(JSON.stringify(newProducts));
     const serializedFeatured = featuredProduct ? JSON.parse(JSON.stringify(featuredProduct)) : null;
-    if (!serializedFeatured && serializedNew.length === 0 && !(await dbHasOffers())) {
-      const demo = demoHome();
-      return {
-        props: {
-          featuredProduct: null,
-          sliderTrips: demo.sliderTrips,
-          newProducts: demo.newProducts,
-          popularDestinations: demo.popularDestinations,
-          searchOptions: searchOptionsFromTrips(demoTrips),
-          heroSettings: null,
-        },
-      };
-    }
 
     const optionTrips = await Product.find({ status: { $ne: "archived" } })
       .select("destinationCountry destinationCity startDate transport")
@@ -253,19 +244,20 @@ export async function getServerSideProps() {
           heroTitle: settingsMap.heroTitle || 'Туристическа агенция - Екскурзии и пътувания',
           heroSubtitle: settingsMap.heroSubtitle || 'Организираме разнообразни пътувания и екскурзии за всяка възраст и вкус.',
         },
+        partnerOffers,
       },
     };
   } catch (error) {
     console.error('Error in getServerSideProps:', error);
-    const demo = demoHome();
     return {
       props: {
         featuredProduct: null,
-        sliderTrips: demo.sliderTrips,
-        newProducts: demo.newProducts,
-        popularDestinations: demo.popularDestinations,
-        searchOptions: searchOptionsFromTrips(demoTrips),
+        sliderTrips: [],
+        newProducts: [],
+        popularDestinations: [],
+        searchOptions: { places: [], transports: [], months: [] },
         heroSettings: null,
+        partnerOffers,
       },
     };
   }

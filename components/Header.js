@@ -3,7 +3,6 @@ import Image from "next/image";
 import styled from "styled-components";
 import {useEffect, useState} from "react";
 import BarsIcon from "@/components/icons/Bars";
-import {buildDemoNav} from "@/data/demoCatalog";
 import {siteInfo} from "@/data/siteInfo";
 import SocialIcons from "@/components/SocialIcons";
 
@@ -263,7 +262,7 @@ const MobileGroup = styled.div`
 
 export default function Header({ overlay = false }) {
   const [mobileNavActive, setMobileNavActive] = useState(false);
-  const [nav, setNav] = useState(buildDemoNav());
+  const [nav, setNav] = useState([]);
   const [pinned, setPinned] = useState(false);
   const clear = overlay && !pinned;
 

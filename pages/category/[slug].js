@@ -9,8 +9,6 @@ import Title from "@/components/Title";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
-import {dbHasOffers} from "@/lib/offers";
-import {categoryBySlug, tripsForCategory} from "@/data/demoCatalog";
 
 const Breadcrumb = styled.div`
   margin-bottom: 20px;
@@ -121,23 +119,6 @@ export default function CategoryPage({category, products, parentCategory}) {
 export async function getServerSideProps(context) {
   const {slug} = context.query;
   try {
-    if (!(await dbHasOffers())) {
-      const category = categoryBySlug(slug);
-      if (!category) {
-        return { props: { category: null, products: [], parentCategory: null } };
-      }
-      return {
-        props: {
-          category: {
-            name: category.name,
-            slug: category.slug,
-            _id: category.slug,
-          },
-          products: tripsForCategory(slug),
-          parentCategory: category.parent ? { name: category.parent.name, slug: category.parent.slug } : null,
-        },
-      };
-    }
     await mongooseConnect();
     // Първо опитваме да намерим категорията по slug
     let category = await Category.findOne({ slug }).populate('parent');
@@ -160,7 +141,20 @@ export async function getServerSideProps(context) {
     }
     
     // Взимаме продуктите в тази категория
-    const products = await Product.find({category: category._id}).select('slug title description images destinationCountry destinationCity price currency availableSeats maxSeats category status startDate endDate durationDays travelType isFeatured departureCity');
+    const select = 'slug title description images destinationCountry destinationCity price currency availableSeats maxSeats category status startDate endDate durationDays travelType isFeatured departureCity transport';
+    let products;
+    if (category.kind === "country") {
+      products = await Product.find({
+        travelType: category.travelType,
+        status: { $ne: "archived" },
+        $or: [{ category: null }, { category: { $exists: false } }],
+      }).select(select);
+    } else if (!category.parent) {
+      const childIds = await Category.find({ parent: category._id }).distinct("_id");
+      products = await Product.find({ category: { $in: childIds }, status: { $ne: "archived" } }).select(select);
+    } else {
+      products = await Product.find({ category: category._id, status: { $ne: "archived" } }).select(select);
+    }
     
     return {
       props: {

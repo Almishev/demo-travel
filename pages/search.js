@@ -8,8 +8,6 @@ import Title from "@/components/Title";
 import Footer from "@/components/Footer";
 import Pagination from "@/components/Pagination";
 import SEO from "@/components/SEO";
-import {dbHasOffers} from "@/lib/offers";
-import {filterDemoTrips} from "@/data/demoCatalog";
 
 const PAGE_SIZE = 20;
 
@@ -71,23 +69,6 @@ export async function getServerSideProps({query}) {
   }
 
   try {
-    if (!(await dbHasOffers())) {
-      const pageParam = parseInt(query.page, 10);
-      const page = Math.max(1, isNaN(pageParam) ? 1 : pageParam);
-      const filtered = filterDemoTrips({ search: searchQuery });
-      const totalCount = filtered.length;
-      const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE) || 1);
-      const currentPage = Math.min(page, totalPages);
-      return {
-        props: {
-          query: searchQuery,
-          trips: filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
-          page: currentPage,
-          totalPages,
-          totalCount,
-        },
-      };
-    }
     await mongooseConnect();
     
     const pageParam = parseInt(query.page, 10);

@@ -1,6 +1,7 @@
 import styled from "styled-components";
 import Link from "next/link";
 import Image from "next/image";
+import {hostedDirectly} from "@/lib/images";
 
 const Section = styled.section`
   background: #e7f6f4;
@@ -93,7 +94,7 @@ export default function PopularDestinations({ destinations }) {
               fill
               sizes="(max-width: 900px) 100vw, 70vw"
               style={{ objectFit: "cover" }}
-              unoptimized={dest.sample.image?.includes("s3.amazonaws.com")}
+              unoptimized={hostedDirectly(dest.sample.image)}
             />
             <Label>{dest.name}</Label>
           </Tile>

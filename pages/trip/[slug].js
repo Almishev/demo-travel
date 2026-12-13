@@ -11,8 +11,6 @@ import ProductImages from "@/components/ProductImages";
 import {useEffect, useState} from "react";
 import Button from "@/components/Button";
 import SEO from "@/components/SEO";
-import {dbHasOffers} from "@/lib/offers";
-import {categoryBySlug, findDemoTrip} from "@/data/demoCatalog";
 
 const ColWrapper = styled.div`
   display: grid;
@@ -399,24 +397,6 @@ export default function TripPage({product}) {
 
 export async function getServerSideProps(context) {
   const {slug} = context.query;
-  const demoProduct = () => {
-    const demo = findDemoTrip(slug);
-    if (!demo) return { notFound: true };
-    const category = demo.categorySlug ? categoryBySlug(demo.categorySlug) : null;
-    return {
-      props: {
-        product: {
-          ...demo,
-          category: category ? { name: category.name, slug: category.slug } : null,
-        },
-      },
-    };
-  };
-
-  if (!(await dbHasOffers())) {
-    return demoProduct();
-  }
-
   await mongooseConnect();
   
   // Първо опитваме да намерим по slug

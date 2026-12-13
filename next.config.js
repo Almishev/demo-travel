@@ -22,6 +22,10 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'images.pexels.com',
       },
+      {
+        protocol: 'https',
+        hostname: 'www.holidayformula.com',
+      },
     ],
     // Оптимизация на снимките
     formats: ['image/avif', 'image/webp'],

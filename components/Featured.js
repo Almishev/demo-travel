@@ -3,6 +3,7 @@ import styled from "styled-components";
 import Image from "next/image";
 import ButtonLink from "@/components/ButtonLink";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
+import {hostedDirectly} from "@/lib/images";
 
 const Bg = styled.div`
   background-color: #222;
@@ -97,7 +98,7 @@ export default function Featured({product}) {
                   objectFit: 'contain',
                 }}
                 loading="lazy"
-                unoptimized={product.images[0]?.includes('s3.amazonaws.com')}
+                unoptimized={hostedDirectly(product.images[0])}
               />
             ) : (
               <div style={{

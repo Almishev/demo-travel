@@ -29,6 +29,7 @@ const TripSchema = new Schema({
   // Цена
   price: { type: Number, required: true },
   currency: { type: String, default: "EUR" },
+  transport: String,
 
   // Тип пътуване
   travelType: {

@@ -287,12 +287,11 @@ export default function HeroVideo({ heroSettings }) {
 
   // Показваме снимка ако е избран тип 'image' и има снимка
   if (settings.heroMediaType === 'image' && settings.heroImage) {
-    const isS3Image = settings.heroImage?.includes('s3.amazonaws.com') || 
-                      settings.heroImage?.includes('s3.eu-central-1.amazonaws.com') ||
+    const isDirect = settings.heroImage?.includes('images.pexels.com') ||
                       settings.heroImage?.includes('amazonaws.com');
     
     // За S3 снимки използваме стандартен <img> tag, защото Next.js Image има проблеми в production
-    if (isS3Image) {
+    if (isDirect) {
       return (
         <VideoWrapper>
           <ImageWrapper>
