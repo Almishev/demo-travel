@@ -26,6 +26,14 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'www.holidayformula.com',
       },
+      {
+        protocol: 'https',
+        hostname: '**',
+      },
+      {
+        protocol: 'http',
+        hostname: '**',
+      },
     ],
     // Оптимизация на снимките
     formats: ['image/avif', 'image/webp'],

@@ -205,6 +205,7 @@ export default function Footer() {
           <FooterSection>
             <h3>Информация</h3>
             <ul>
+              <li><Link href="/blog">Блог</Link></li>
               <li><Link href="/about">За нас</Link></li>
               <li><Link href="/privacy-policy">Политика на поверителност</Link></li>
               <li><Link href="/terms">Общи условия</Link></li>

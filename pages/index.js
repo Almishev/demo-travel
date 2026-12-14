@@ -14,6 +14,8 @@ import OfferSearch from "@/components/OfferSearch";
 import {searchOptionsFromTrips} from "@/lib/dates";
 import {partnerTrips} from "@/lib/partnerFeed";
 import PartnerOffers from "@/components/PartnerOffers";
+import BlogPreview from "@/components/BlogPreview";
+import {fetchArticles} from "@/lib/blog";
 
 // Lazy load компонентите, които не са видими веднага
 import NewProducts from "@/components/NewProducts";
@@ -82,7 +84,7 @@ function HeroPreload({ heroSettings }) {
   );
 }
 
-export default function HomePage({featuredProduct,newProducts,popularDestinations, heroSettings, sliderTrips, searchOptions, partnerOffers}) {
+export default function HomePage({featuredProduct,newProducts,popularDestinations, heroSettings, sliderTrips, searchOptions, partnerOffers, blogArticles}) {
   const showSlider = sliderTrips?.length > 0;
   return (
     <>
@@ -118,6 +120,8 @@ export default function HomePage({featuredProduct,newProducts,popularDestination
 
         <PopularDestinations destinations={popularDestinations} />
 
+        <BlogPreview articles={blogArticles} />
+
         <LazySection>
           <Suspense fallback={null}>
             <MemoriesSection />
@@ -144,6 +148,13 @@ export default function HomePage({featuredProduct,newProducts,popularDestination
 
 export async function getServerSideProps() {
   const partnerOffers = await partnerTrips();
+  let blogArticles = [];
+  try {
+    const blog = await fetchArticles(3);
+    blogArticles = blog.articles;
+  } catch (error) {
+    blogArticles = [];
+  }
   try {
     await mongooseConnect();
     // Взимаме всички настройки
@@ -245,6 +256,7 @@ export async function getServerSideProps() {
           heroSubtitle: settingsMap.heroSubtitle || 'Организираме разнообразни пътувания и екскурзии за всяка възраст и вкус.',
         },
         partnerOffers,
+        blogArticles,
       },
     };
   } catch (error) {
@@ -258,6 +270,7 @@ export async function getServerSideProps() {
         searchOptions: { places: [], transports: [], months: [] },
         heroSettings: null,
         partnerOffers,
+        blogArticles,
       },
     };
   }

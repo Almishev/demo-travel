@@ -68,9 +68,10 @@ export default async function handler(req, res) {
       });
     });
 
+    menu.push({ name: "Блог", href: "/blog", items: [] });
     return res.status(200).json(menu);
   } catch (error) {
     console.error("nav api:", error.message);
-    return res.status(200).json([]);
+    return res.status(200).json([{ name: "Блог", href: "/blog", items: [] }]);
   }
 }

@@ -11,6 +11,7 @@ import ProductImages from "@/components/ProductImages";
 import {useEffect, useState} from "react";
 import Button from "@/components/Button";
 import SEO from "@/components/SEO";
+import Link from "next/link";
 
 const ColWrapper = styled.div`
   display: grid;
@@ -245,6 +246,15 @@ export default function TripPage({product}) {
             </div>
             {product.description && (
               <p style={{marginTop: '16px'}}>{product.description}</p>
+            )}
+            {product.blogLink && (
+              <p style={{marginTop: '16px'}}>
+                {product.blogLink.startsWith("http") ? (
+                  <a href={product.blogLink} style={{color: '#1487c8', fontWeight: 600}}>Прочетете в блога</a>
+                ) : (
+                  <Link href={product.blogLink} style={{color: '#1487c8', fontWeight: 600}}>Прочетете в блога</Link>
+                )}
+              </p>
             )}
             <PriceRow>
               <div>

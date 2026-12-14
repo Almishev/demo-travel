@@ -258,6 +258,14 @@ const MobileGroup = styled.div`
     text-decoration: none;
     border-top: 1px solid #f2f6f8;
   }
+  a.mobile-root {
+    padding: 16px 20px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #1a3a4d;
+    border-top: 0;
+  }
 `;
 
 export default function Header({ overlay = false }) {
@@ -343,17 +351,23 @@ export default function Header({ overlay = false }) {
         </MobileBar>
         {nav.map((group) => (
           <MobileGroup key={group.name}>
-            <details>
-              <summary>
+            {group.items?.length > 0 ? (
+              <details>
+                <summary>
+                  {group.name}
+                  <span className="plus">+</span>
+                </summary>
+                {group.items.map((item) => (
+                  <Link key={item.href} href={item.href} onClick={() => setMobileNavActive(false)}>
+                    {item.name}
+                  </Link>
+                ))}
+              </details>
+            ) : (
+              <Link href={group.href} className="mobile-root" onClick={() => setMobileNavActive(false)}>
                 {group.name}
-                <span className="plus">+</span>
-              </summary>
-              {group.items?.map((item) => (
-                <Link key={item.href} href={item.href} onClick={() => setMobileNavActive(false)}>
-                  {item.name}
-                </Link>
-              ))}
-            </details>
+              </Link>
+            )}
           </MobileGroup>
         ))}
       </MobileNav>
